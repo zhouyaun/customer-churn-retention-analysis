@@ -1,0 +1,236 @@
+{
+  "dataset": "IBM Telco Customer Churn (public sample)",
+  "source_url": "https://github.com/IBM/telco-customer-churn-on-icp4d",
+  "raw_csv_url": "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+  "cleaning": {
+    "raw_rows": 7043,
+    "raw_columns": 21,
+    "total_charges_blank": 11,
+    "total_charges_blank_with_tenure_0": 11,
+    "duplicate_customer_id": 0,
+    "missing_after_cleaning": 0,
+    "churn_rate": 0.2654,
+    "churn_yes": 1869,
+    "churn_no": 5174
+  },
+  "split": {
+    "train": 4225,
+    "validation": 1409,
+    "test": 1409,
+    "train_churn_rate": 0.2653,
+    "validation_churn_rate": 0.2654,
+    "test_churn_rate": 0.2654
+  },
+  "baseline": {
+    "majority_class_accuracy": 0.7346,
+    "pr_auc_baseline_prevalence": 0.2654
+  },
+  "models": {
+    "逻辑回归": {
+      "cv_roc_auc_mean": 0.8452,
+      "cv_roc_auc_std": 0.0173,
+      "cv_pr_auc_mean": 0.6581,
+      "cv_pr_auc_std": 0.0397,
+      "validation_best_f1_threshold": 0.615,
+      "test_at_0.5": {
+        "threshold": 0.5,
+        "roc_auc": 0.8399,
+        "pr_auc": 0.6564,
+        "precision": 0.5161,
+        "recall": 0.8155,
+        "f1": 0.6321,
+        "accuracy": 0.748,
+        "brier": 0.1683,
+        "tn": 749,
+        "fp": 286,
+        "fn": 69,
+        "tp": 305,
+        "predicted_positive": 591
+      },
+      "test_at_validation_threshold": {
+        "threshold": 0.615,
+        "roc_auc": 0.8399,
+        "pr_auc": 0.6564,
+        "precision": 0.556,
+        "recall": 0.7032,
+        "f1": 0.621,
+        "accuracy": 0.7722,
+        "brier": 0.1683,
+        "tn": 825,
+        "fp": 210,
+        "fn": 111,
+        "tp": 263,
+        "predicted_positive": 473
+      }
+    },
+    "随机森林": {
+      "cv_roc_auc_mean": 0.846,
+      "cv_roc_auc_std": 0.0128,
+      "cv_pr_auc_mean": 0.6584,
+      "cv_pr_auc_std": 0.0274,
+      "validation_best_f1_threshold": 0.495,
+      "test_at_0.5": {
+        "threshold": 0.5,
+        "roc_auc": 0.8328,
+        "pr_auc": 0.6345,
+        "precision": 0.5406,
+        "recall": 0.7299,
+        "f1": 0.6212,
+        "accuracy": 0.7637,
+        "brier": 0.1577,
+        "tn": 803,
+        "fp": 232,
+        "fn": 101,
+        "tp": 273,
+        "predicted_positive": 505
+      },
+      "test_at_validation_threshold": {
+        "threshold": 0.495,
+        "roc_auc": 0.8328,
+        "pr_auc": 0.6345,
+        "precision": 0.544,
+        "recall": 0.7433,
+        "f1": 0.6282,
+        "accuracy": 0.7665,
+        "brier": 0.1577,
+        "tn": 802,
+        "fp": 233,
+        "fn": 96,
+        "tp": 278,
+        "predicted_positive": 511
+      }
+    }
+  },
+  "risk_profile": {
+    "rf_top_decile_cutoff": 0.804,
+    "rf_top_decile_customers": 141,
+    "rf_top_decile_actual_churn_rate": 0.7163,
+    "rf_top_decile_share_of_all_churners": 0.2701
+  },
+  "top_rf_features": [
+    {
+      "feature": "tenure",
+      "importance": 0.1938
+    },
+    {
+      "feature": "Contract_Two year",
+      "importance": 0.1034
+    },
+    {
+      "feature": "MonthlyCharges",
+      "importance": 0.1009
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "importance": 0.0761
+    },
+    {
+      "feature": "PaymentMethod_Electronic check",
+      "importance": 0.0566
+    },
+    {
+      "feature": "is_new_customer",
+      "importance": 0.0564
+    },
+    {
+      "feature": "Contract_One year",
+      "importance": 0.0447
+    },
+    {
+      "feature": "OnlineSecurity_Yes",
+      "importance": 0.0335
+    },
+    {
+      "feature": "service_count",
+      "importance": 0.0328
+    },
+    {
+      "feature": "TechSupport_Yes",
+      "importance": 0.0296
+    }
+  ],
+  "top_lr_positive_coefficients": [
+    {
+      "feature": "InternetService_Fiber optic",
+      "coefficient": 0.9469,
+      "odds_ratio": 2.5776
+    },
+    {
+      "feature": "PaymentMethod_Electronic check",
+      "coefficient": 0.3906,
+      "odds_ratio": 1.4779
+    },
+    {
+      "feature": "PaperlessBilling_Yes",
+      "coefficient": 0.367,
+      "odds_ratio": 1.4433
+    },
+    {
+      "feature": "MultipleLines_Yes",
+      "coefficient": 0.3106,
+      "odds_ratio": 1.3642
+    },
+    {
+      "feature": "StreamingMovies_Yes",
+      "coefficient": 0.3103,
+      "odds_ratio": 1.3638
+    },
+    {
+      "feature": "is_new_customer",
+      "coefficient": 0.3037,
+      "odds_ratio": 1.3549
+    },
+    {
+      "feature": "StreamingTV_Yes",
+      "coefficient": 0.1954,
+      "odds_ratio": 1.2158
+    },
+    {
+      "feature": "has_internet",
+      "coefficient": 0.1056,
+      "odds_ratio": 1.1114
+    }
+  ],
+  "top_lr_negative_coefficients": [
+    {
+      "feature": "total_charges_was_blank",
+      "coefficient": -0.1763,
+      "odds_ratio": 0.8384
+    },
+    {
+      "feature": "Dependents_Yes",
+      "coefficient": -0.2471,
+      "odds_ratio": 0.7811
+    },
+    {
+      "feature": "PhoneService_Yes",
+      "coefficient": -0.2864,
+      "odds_ratio": 0.7509
+    },
+    {
+      "feature": "TechSupport_Yes",
+      "coefficient": -0.3776,
+      "odds_ratio": 0.6855
+    },
+    {
+      "feature": "OnlineSecurity_Yes",
+      "coefficient": -0.3803,
+      "odds_ratio": 0.6836
+    },
+    {
+      "feature": "tenure",
+      "coefficient": -0.5109,
+      "odds_ratio": 0.5999
+    },
+    {
+      "feature": "Contract_One year",
+      "coefficient": -0.7016,
+      "odds_ratio": 0.4958
+    },
+    {
+      "feature": "Contract_Two year",
+      "coefficient": -1.4983,
+      "odds_ratio": 0.2235
+    }
+  ]
+}

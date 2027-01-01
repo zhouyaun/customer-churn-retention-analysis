@@ -1,0 +1,6 @@
+# Raw data is downloaded from the public source, not redistributed here
+data/raw/*.csv
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/

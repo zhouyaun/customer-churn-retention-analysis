@@ -1,0 +1,37 @@
+dimension,segment,customers,share_of_customers,churned,churn_rate,lift_vs_overall
+Contract,Month-to-month,3875,0.5502,1655,0.4271,1.61
+Contract,One year,1473,0.2091,166,0.1127,0.42
+Contract,Two year,1695,0.2407,48,0.0283,0.11
+InternetService,DSL,2421,0.3437,459,0.1896,0.71
+InternetService,Fiber optic,3096,0.4396,1297,0.4189,1.58
+InternetService,No,1526,0.2167,113,0.074,0.28
+PaymentMethod,Bank transfer (automatic),1544,0.2192,258,0.1671,0.63
+PaymentMethod,Credit card (automatic),1522,0.2161,232,0.1524,0.57
+PaymentMethod,Electronic check,2365,0.3358,1071,0.4529,1.71
+PaymentMethod,Mailed check,1612,0.2289,308,0.1911,0.72
+PaperlessBilling,No,2872,0.4078,469,0.1633,0.62
+PaperlessBilling,Yes,4171,0.5922,1400,0.3357,1.26
+SeniorCitizen,0,5901,0.8379,1393,0.2361,0.89
+SeniorCitizen,1,1142,0.1621,476,0.4168,1.57
+Partner,No,3641,0.517,1200,0.3296,1.24
+Partner,Yes,3402,0.483,669,0.1966,0.74
+Dependents,No,4933,0.7004,1543,0.3128,1.18
+Dependents,Yes,2110,0.2996,326,0.1545,0.58
+tenure_group,0-6个月,1481,0.2103,784,0.5294,1.99
+tenure_group,7-12个月,705,0.1001,253,0.3589,1.35
+tenure_group,13-24个月,1024,0.1454,294,0.2871,1.08
+tenure_group,25-48个月,1594,0.2263,325,0.2039,0.77
+tenure_group,49-72个月,2239,0.3179,213,0.0951,0.36
+monthly_charges_group,月费Q1(低),1762,0.2502,198,0.1124,0.42
+monthly_charges_group,月费Q2,1766,0.2507,434,0.2458,0.93
+monthly_charges_group,月费Q3,1757,0.2495,659,0.3751,1.41
+monthly_charges_group,月费Q4(高),1758,0.2496,578,0.3288,1.24
+service_count,0,2219,0.3151,475,0.2141,0.81
+service_count,1,966,0.1372,442,0.4576,1.72
+service_count,2,1033,0.1467,370,0.3582,1.35
+service_count,3,1118,0.1587,306,0.2737,1.03
+service_count,4,852,0.121,190,0.223,0.84
+service_count,5,571,0.0811,71,0.1243,0.47
+service_count,6,284,0.0403,15,0.0528,0.2
+is_new_customer,0,5562,0.7897,1085,0.1951,0.74
+is_new_customer,1,1481,0.2103,784,0.5294,1.99
