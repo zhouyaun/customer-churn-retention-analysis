@@ -61,7 +61,17 @@
         "fn": 111,
         "tp": 263,
         "predicted_positive": 473
-      }
+      },
+      "roc_auc_ci95_bootstrap": [
+        0.8185,
+        0.8614
+      ],
+      "pr_auc_ci95_bootstrap": [
+        0.6079,
+        0.7067
+      ],
+      "n_bootstrap": 1000,
+      "ece_test": 0.1525
     },
     "随机森林": {
       "cv_roc_auc_mean": 0.846,
@@ -98,7 +108,17 @@
         "fn": 96,
         "tp": 278,
         "predicted_positive": 511
-      }
+      },
+      "roc_auc_ci95_bootstrap": [
+        0.8118,
+        0.8555
+      ],
+      "pr_auc_ci95_bootstrap": [
+        0.5874,
+        0.6877
+      ],
+      "n_bootstrap": 1000,
+      "ece_test": 0.1186
     }
   },
   "risk_profile": {

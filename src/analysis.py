@@ -240,9 +240,9 @@ def fig_segment_churn(seg: pd.DataFrame) -> None:
         for i, (rate, n) in enumerate(zip(sub["churn_rate"], sub["customers"])):
             ax.text(rate * 100 + 0.6, i, f"{rate:.1%} (n={n})", va="center", fontsize=9)
         ax.set_xlim(0, max(sub["churn_rate"]) * 100 * 1.35)
-        ax.set_xlabel("流失率 (%)")
+        ax.set_xlabel("Churn rate (%)")
         ax.set_title(title)
-    fig.suptitle("分群流失率：合同越短、在网越短，流失率越高", fontsize=13)
+    fig.suptitle("Churn rate by segment: shorter contract / tenure, higher churn", fontsize=13)
     save_fig(fig, "fig1_segment_churn_rates.svg")
 
 
@@ -256,11 +256,11 @@ def fig_roc_pr(y_test, probas: dict) -> None:
         axes[1].plot(rec, prec,
                      label=f"{name} (PR-AUC={average_precision_score(y_test, p):.3f})",
                      color=COLORS["lr"] if "逻辑" in name else COLORS["rf"])
-    axes[0].plot([0, 1], [0, 1], "--", color=COLORS["grey"], label="随机猜测")
+    axes[0].plot([0, 1], [0, 1], "--", color=COLORS["grey"], label="Chance")
     axes[1].axhline(y_test.mean(), ls="--", color=COLORS["grey"],
-                    label=f"基线(流失率={y_test.mean():.3f})")
-    axes[0].set(xlabel="假阳性率 FPR", ylabel="真阳性率 TPR (Recall)", title="ROC 曲线（测试集）")
-    axes[1].set(xlabel="Recall", ylabel="Precision", title="PR 曲线（测试集）")
+                    label=f"Prevalence baseline ({y_test.mean():.3f})")
+    axes[0].set(xlabel="False positive rate", ylabel="True positive rate (recall)", title="ROC curve (test set)")
+    axes[1].set(xlabel="Recall", ylabel="Precision", title="Precision-recall curve (test set)")
     for ax in axes:
         ax.legend(fontsize=9)
         ax.grid(alpha=0.3)
@@ -269,11 +269,11 @@ def fig_roc_pr(y_test, probas: dict) -> None:
 
 def fig_calibration(cal: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(5.5, 4.5))
-    ax.plot([0, 1], [0, 1], "--", color=COLORS["grey"], label="完全校准")
+    ax.plot([0, 1], [0, 1], "--", color=COLORS["grey"], label="Perfect calibration")
     for name, sub in cal.groupby("model"):
         ax.plot(sub["mean_predicted"], sub["observed_churn_rate"], "o-",
                 label=name, color=COLORS["lr"] if "逻辑" in name else COLORS["rf"])
-    ax.set(xlabel="预测流失概率（分箱均值）", ylabel="实际流失率",
+    ax.set(xlabel="Mean predicted churn probability (bin)", ylabel="Observed churn rate",
            title="校准曲线（测试集，10 分箱）", xlim=(0, 1), ylim=(0, 1))
     ax.legend()
     ax.grid(alpha=0.3)
@@ -284,13 +284,13 @@ def fig_importance(importance: pd.DataFrame, coef: pd.DataFrame) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 5))
     top = importance.head(12).iloc[::-1]
     axes[0].barh(top["feature"], top["importance"], color=COLORS["rf"])
-    axes[0].set(xlabel="重要性（不纯度下降）", title="随机森林特征重要性 Top 12")
+    axes[0].set(xlabel="Importance (impurity decrease)", title="Random forest feature importance (top 12)")
     top_c = pd.concat([coef.head(6), coef.tail(6)]).sort_values("coefficient")
     axes[1].barh(top_c["feature"], top_c["coefficient"],
                  color=[COLORS["rf"] if v > 0 else COLORS["lr"]
                         for v in top_c["coefficient"]])
     axes[1].axvline(0, color="black", lw=0.8)
-    axes[1].set(xlabel="逻辑回归系数（标准化后）",
+    axes[1].set(xlabel="Logistic regression coefficient (standardised)",
                 title="逻辑回归系数：正=更易流失，负=更不易流失")
     save_fig(fig, "fig4_feature_importance.svg")
 
@@ -305,7 +305,7 @@ def fig_threshold(thresholds_df: pd.DataFrame) -> None:
                 label=f"{name} Recall")
         ax.plot(sub["threshold"], sub["f1"], ":", lw=2, color=color,
                 label=f"{name} F1")
-    ax.set(xlabel="判定阈值", ylabel="指标值", title="阈值敏感性（验证集）")
+    ax.set(xlabel="Decision threshold", ylabel="Metric value", title="Threshold sensitivity (validation set)")
     ax.legend(fontsize=8, ncol=2)
     ax.grid(alpha=0.3)
     save_fig(fig, "fig5_threshold_tradeoff.svg")
@@ -314,6 +314,37 @@ def fig_threshold(thresholds_df: pd.DataFrame) -> None:
 # ----------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------
+
+def bootstrap_auc_ci(y_true, proba, n_boot=1000, seed=SEED):
+    """Percentile bootstrap 95% CIs for ROC-AUC / PR-AUC on the test set.
+
+    Resamples test customers with replacement; quantifies sampling
+    uncertainty of headline metrics (models are NOT refitted, so this
+    does not include training variability).
+    """
+    y = np.asarray(y_true); p = np.asarray(proba); rng = np.random.default_rng(seed)
+    rocs, prs = [], []
+    for _ in range(n_boot):
+        idx = rng.integers(0, len(y), len(y))
+        if y[idx].sum() in (0, len(y)):
+            continue
+        rocs.append(roc_auc_score(y[idx], p[idx]))
+        prs.append(average_precision_score(y[idx], p[idx]))
+    q = lambda v: [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)]
+    return {"roc_auc_ci95_bootstrap": q(rocs), "pr_auc_ci95_bootstrap": q(prs),
+            "n_bootstrap": len(rocs)}
+
+def expected_calibration_error(y_true, proba, n_bins=10):
+    """ECE: weighted mean |mean predicted - observed rate| over equal-width bins."""
+    y = np.asarray(y_true, float); p = np.asarray(proba, float); ece = 0.0
+    edges = np.linspace(0, 1, n_bins + 1)
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (p > lo) & (p <= hi) if lo > 0 else (p >= lo) & (p <= hi)
+        if m.sum():
+            ece += m.mean() * abs(p[m].mean() - y[m].mean())
+    return round(float(ece), 4)
+
+
 def main() -> None:
     OUTPUTS.mkdir(parents=True, exist_ok=True)
     df, log = load_and_clean()
@@ -389,6 +420,8 @@ def main() -> None:
             "validation_best_f1_threshold": round(float(thr), 3),
             "test_at_0.5": metrics_at(y_test, p_test, 0.5),
             "test_at_validation_threshold": metrics_at(y_test, p_test, thr),
+            **bootstrap_auc_ci(y_test, p_test),
+            "ece_test": expected_calibration_error(y_test, p_test),
         }
         print(f"{name}: test ROC-AUC={summary_models[name]['test_at_0.5']['roc_auc']}, "
               f"PR-AUC={summary_models[name]['test_at_0.5']['pr_auc']}, "
